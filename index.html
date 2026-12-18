@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeShift GSE — Daily OSHE Reminder & Acknowledgement Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            navy: { 800: '#1e293b', 900: '#0f172a', 950: '#020617' },
+            safety: { 50: '#fffbeb', 100: '#fef3c7', 500: '#f59e0b', 600: '#d97706' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background-color: #f1f5f9; }
+    .tab-active { background-color: #0f172a; color: #ffffff; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18); }
+    .phone-frame {
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35), 0 0 0 10px #0f172a, 0 0 0 12px #334155;
+    }
+    /* Subtle scrollbar for tables and mobile preview */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Header & Global Status Bar -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shadow-inner flex-shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-xl font-extrabold tracking-tight">SafeShift GSE</h1>
+              <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">OSHE Compliance</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300">Daily OSHE Reminder &amp; Mandatory Acknowledgement Tracker</p>
+          </div>
+        </div>
+
+        <!-- Schedule & Reset Controls -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div class="flex items-center gap-2 bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-2">
+            <svg class="w-4 h-4 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <label for="schedule-time" class="text-xs text-slate-400 font-medium whitespace-nowrap">Daily Dispatch:</label>
+            <input id="schedule-time" type="time" value="06:30" class="bg-slate-900 text-white text-xs font-semibold px-2 py-1 rounded-lg border border-slate-600 focus:outline-none focus:border-amber-400" />
+            <span class="text-xs font-bold text-amber-300">MYT</span>
+          </div>
+          <button onclick="openConfirmReset()" class="px-3 py-2 text-xs font-semibold rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+            Reset Demo Data
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- KPI Summary Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Compliance KPIs">
+      <!-- Total Active Staff -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-start justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Active Staff</p>
+          <p id="kpi-total" class="text-3xl font-extrabold text-slate-900 mt-1">6</p>
+          <p class="text-xs text-slate-500 mt-1">Valid GSE technicians</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-100 text-slate-700">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Acknowledged Today -->
+      <div class="bg-white rounded-2xl p-5 border border-emerald-200 shadow-sm flex items-start justify-between">
+        <div class="w-full pr-2">
+          <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Acknowledged Today</p>
+          <div class="flex items-baseline gap-2 mt-1">
+            <p id="kpi-ack-count" class="text-3xl font-extrabold text-emerald-700">4</p>
+            <span id="kpi-ack-pct" class="text-sm font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">67%</span>
+          </div>
+          <div class="w-full bg-emerald-100 rounded-full h-1.5 mt-2">
+            <div id="kpi-ack-bar" class="bg-emerald-500 h-1.5 rounded-full transition-all duration-500" style="width: 67%"></div>
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50 text-emerald-600 flex-shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Pending / Unread -->
+      <div class="bg-white rounded-2xl p-5 border border-rose-200 shadow-sm flex items-start justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-rose-700">Pending / Unread</p>
+          <p id="kpi-pending" class="text-3xl font-extrabold text-rose-600 mt-1">2</p>
+          <p id="kpi-pending-note" class="text-xs text-rose-600 font-medium mt-1">Flagged for follow-up</p>
+        </div>
+        <div class="p-3 rounded-xl bg-rose-50 text-rose-600">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Data Warnings -->
+      <div class="bg-white rounded-2xl p-5 border border-amber-200 shadow-sm flex items-start justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-amber-700">Data Warnings</p>
+          <p id="kpi-warnings" class="text-3xl font-extrabold text-amber-600 mt-1">2</p>
+          <p class="text-xs text-amber-700 mt-1">Quarantined safely (skipped)</p>
+        </div>
+        <div class="p-3 rounded-xl bg-amber-50 text-amber-600">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Multi-Tab Navigation -->
+    <nav class="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap gap-1.5" role="tablist">
+      <button data-tab="bulletin" onclick="switchTab('bulletin')" class="tab-btn tab-active flex-1 min-w-[160px] px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+        1. Bulletin &amp; Dispatch
+      </button>
+      <button data-tab="roster" onclick="switchTab('roster')" class="tab-btn flex-1 min-w-[160px] px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25zM6.75 12h.008v.008H6.75V12zm0 3h.008v.008H6.75V15zm0 3h.008v.008H6.75V18z"/></svg>
+        2. Team Roster &amp; Compliance
+      </button>
+      <button data-tab="mobile" onclick="switchTab('mobile')" class="tab-btn flex-1 min-w-[160px] px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3"/></svg>
+        3. Staff Mobile Simulator
+      </button>
+      <button data-tab="audit" onclick="switchTab('audit')" class="tab-btn flex-1 min-w-[160px] px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+        4. Guide &amp; Audit Log
+      </button>
+    </nav>
+
+    <!-- TAB 1: Today's Safety Bulletin & Dispatch -->
+    <section id="tab-bulletin" class="tab-panel grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Left: Bulletin Preview -->
+      <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-900 px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500 text-slate-950" id="bulletin-severity">High Priority OSHE</span>
+            <span class="text-xs text-slate-300 font-medium" id="bulletin-date">Today</span>
+          </div>
+          <button onclick="openEditBulletinModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold border border-slate-600 transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
+            Edit / Paste Bulletin
+          </button>
+        </div>
+
+        <div class="p-6 space-y-5">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Daily Safety Reminder Preview</p>
+            <h2 id="bulletin-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Ramp &amp; GSE Hydraulic Maintenance Safety – Lockout/Tagout (LOTO) &amp; PPE Check</h2>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-5 border border-slate-200">
+            <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+              <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              Core Daily Safety Rules &amp; Checklist
+            </h3>
+            <ul id="bulletin-rules" class="space-y-2.5 text-sm text-slate-700">
+              <!-- Populated by JS -->
+            </ul>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3">
+            <svg class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-amber-800">Mandatory PPE &amp; Emergency Callout</h4>
+              <p id="bulletin-callout" class="text-sm text-amber-900 mt-1">High-visibility vest, steel-toe safety boots, hearing protection, and oil-resistant gloves are mandatory on the ramp. Report hydraulic spills immediately to Ramp Control &amp; deploy the nearest spill kit.</p>
+            </div>
+          </div>
+
+          <div class="border-t border-dashed border-slate-300 pt-4 flex items-center justify-between text-xs text-slate-500">
+            <span class="font-medium flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              Includes mandatory digital sign-off checkbox
+            </span>
+            <span>OSHE Zero-Nonconformance Standard</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Dispatch Controls -->
+      <div class="space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+          <h3 class="text-base font-bold text-slate-900">Dispatch Controls</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            Every send requires your explicit confirmation. Incomplete or messy roster rows are automatically quarantined so you never guess or spam invalid contacts.
+          </p>
+
+          <button onclick="openConfirmDispatch('all')" class="w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
+            Send Daily Reminder to All Staff
+          </button>
+
+          <button onclick="openConfirmDispatch('pending')" class="w-full py-3.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/></svg>
+            Send Follow-Up Nudge to Pending (<span id="btn-pending-count">2</span>)
+          </button>
+
+          <div class="pt-3 border-t border-slate-100 space-y-2 text-xs">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Scheduled Time:</span>
+              <span class="font-semibold text-slate-800" id="dispatch-schedule-label">06:30 AM MYT</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Last Dispatched:</span>
+              <span class="font-semibold text-slate-800" id="last-dispatched-label">Today, 06:30 AM MYT</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Safe Mode (Quarantine):</span>
+              <span class="font-semibold text-emerald-600">Active</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-sm space-y-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400">Try the Live Proof</h4>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Want to see the whole loop work right now? Switch to <strong>Tab 3 (Staff Mobile Simulator)</strong> to sign off as a pending technician and watch the KPIs update live.
+          </p>
+          <button onclick="switchTab('mobile')" class="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-amber-300 hover:text-amber-200 transition">
+            Open Mobile Simulator →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Team Roster & Live Compliance -->
+    <section id="tab-roster" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- Toolbar -->
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 flex-1">
+            <div class="relative flex-1 min-w-[200px] max-w-sm">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+              <input id="roster-search" type="text" oninput="renderRoster()" placeholder="Search name, ID, or contact..." class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+            </div>
+            <select id="roster-filter" onchange="renderRoster()" class="px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
+              <option value="all">All Statuses</option>
+              <option value="acknowledged">Acknowledged</option>
+              <option value="pending">Pending</option>
+              <option value="invalid">Data Warning (Skipped)</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openAddStaffModal('csv')" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition">
+              Import CSV
+            </button>
+            <button onclick="openAddStaffModal('single')" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-900 hover:bg-slate-800 text-white transition flex items-center gap-1.5">
+              <span>+ Add Staff</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="px-4 py-3">Employee ID</th>
+                <th class="px-4 py-3">Full Name</th>
+                <th class="px-4 py-3">Shift</th>
+                <th class="px-4 py-3">Contact</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3">Acknowledged At</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="roster-tbody" class="divide-y divide-slate-100 text-sm">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Staff Mobile View (Test Simulator) -->
+    <section id="tab-mobile" class="tab-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Left Instructions -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
+            Interactive Test Simulator
+          </div>
+          <h2 class="text-xl font-extrabold text-slate-900">See What Technicians Receive</h2>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Pick any pending technician below to simulate their phone screen when the daily 06:30 AM MYT safety link arrives. Signing off immediately updates the live KPIs, roster table, and audit log.
+          </p>
+
+          <div class="space-y-2 pt-2">
+            <label for="sim-staff-select" class="block text-xs font-bold uppercase tracking-wider text-slate-500">Simulate As Technician</label>
+            <select id="sim-staff-select" onchange="renderMobileSimulator()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+
+          <div id="sim-status-banner" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+            Select a pending technician to test the mandatory sign-off flow.
+          </div>
+        </div>
+
+        <!-- Right Phone Frame -->
+        <div class="lg:col-span-7 flex justify-center py-4">
+          <div class="phone-frame w-full max-w-[360px] bg-white rounded-[2.5rem] overflow-hidden flex flex-col border border-slate-200">
+            <!-- Phone Notch -->
+            <div class="bg-slate-900 text-white px-6 py-2.5 flex items-center justify-between text-[11px] font-semibold">
+              <span>06:31</span>
+              <div class="w-20 h-4 bg-black rounded-full"></div>
+              <span>5G • 100%</span>
+            </div>
+
+            <!-- Phone App Header -->
+            <div class="bg-slate-900 text-white px-5 pb-4 pt-2">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center font-black text-xs">SG</div>
+                <div>
+                  <p class="text-xs font-bold leading-tight">SafeShift GSE</p>
+                  <p class="text-[10px] text-amber-300">Daily Mandatory OSHE Check</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Phone Body -->
+            <div class="p-4 space-y-3.5 max-h-[540px] overflow-y-auto bg-slate-50 flex-1">
+              <div class="bg-white rounded-xl p-3.5 border border-slate-200 shadow-sm">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Logged in as</p>
+                <p id="phone-staff-name" class="text-sm font-bold text-slate-900 mt-0.5">—</p>
+                <p id="phone-staff-meta" class="text-[11px] text-slate-500">—</p>
+              </div>
+
+              <div class="bg-white rounded-xl p-3.5 border border-slate-200 shadow-sm space-y-2.5">
+                <span class="inline-block px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold uppercase">Action Required</span>
+                <h3 id="phone-bulletin-title" class="text-sm font-extrabold text-slate-900 leading-snug"></h3>
+                <ul id="phone-bulletin-rules" class="space-y-1.5 text-xs text-slate-700 list-disc pl-4"></ul>
+                <div class="bg-amber-50 border border-amber-200 rounded-lg p-2.5 text-[11px] text-amber-900 font-medium" id="phone-bulletin-callout"></div>
+              </div>
+
+              <!-- Sign-off Form -->
+              <div id="phone-signoff-form" class="bg-white rounded-xl p-3.5 border border-slate-200 shadow-sm space-y-3">
+                <label class="flex items-start gap-2.5 cursor-pointer">
+                  <input id="sim-agree-check" type="checkbox" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
+                  <span class="text-xs text-slate-700 font-medium leading-snug">I have read, understood, and will adhere to today's OSHE safety instructions before starting my shift.</span>
+                </label>
+
+                <div>
+                  <label for="sim-emp-confirm" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Confirm Employee ID or Initials</label>
+                  <input id="sim-emp-confirm" type="text" placeholder="e.g. GSE-105 or NH" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+                </div>
+
+                <button onclick="submitMobileAcknowledgement()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition">
+                  Acknowledge &amp; Sign Off
+                </button>
+              </div>
+
+              <div id="phone-signed-state" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-center space-y-1">
+                <div class="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center mx-auto mb-1">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                </div>
+                <p class="text-sm font-bold text-emerald-900">Already Acknowledged</p>
+                <p id="phone-signed-time" class="text-[11px] text-emerald-700"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Guide & Audit Log -->
+    <section id="tab-audit" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Plain-English Guide -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+        <h2 class="text-lg font-extrabold text-slate-900">How to Use SafeShift GSE</h2>
+        <p class="text-xs text-slate-500">A plain-English daily checklist for Operations &amp; GSE Maintenance Supervisors:</p>
+        <ol class="space-y-3 text-sm text-slate-700 list-decimal pl-5">
+          <li><strong>Review Today's Bulletin:</strong> Check Tab 1 and click <em>Edit / Paste Bulletin</em> if you want to paste a new safety rule list for today's shift.</li>
+          <li><strong>Check Messy Data First:</strong> Open Tab 2 to verify your team list. Any row missing a contact or Employee ID is automatically quarantined in yellow—it will never crash the app or guess contacts.</li>
+          <li><strong>Send with Confirmation:</strong> Click <em>Send Daily Reminder to All Staff</em> in Tab 1. Review the confirmation box showing exact recipients and skipped rows before sending.</li>
+          <li><strong>Track &amp; Nudge Pending Staff:</strong> Anyone who hasn't signed off stays flagged in red. Send a follow-up nudge with one click.</li>
+          <li><strong>Export Audit Proof:</strong> Whenever the Safety Department requests proof, click <em>Export Audit Report (CSV)</em> right here to hand over timestamped acknowledgements.</li>
+        </ol>
+      </div>
+
+      <!-- Audit Log -->
+      <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+        <div class="p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">OSHE Audit Log</h2>
+            <p class="text-xs text-slate-500">Timestamped record of every bulletin edit, dispatch, confirmation, and sign-off.</p>
+          </div>
+          <button onclick="exportAuditCSV()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+            Export Audit Report (CSV)
+          </button>
+        </div>
+        <div class="overflow-x-auto max-h-[460px] overflow-y-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="px-4 py-3">Timestamp (MYT)</th>
+                <th class="px-4 py-3">Action</th>
+                <th class="px-4 py-3">Details</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody" class="divide-y divide-slate-100 text-xs">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Generic Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 id="confirm-title" class="text-base font-bold">Confirm Action</h3>
+        <button onclick="closeConfirmModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p id="confirm-body" class="text-sm text-slate-700 leading-relaxed"></p>
+        <div id="confirm-meta" class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 hidden"></div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-100 transition">Cancel</button>
+          <button id="confirm-action-btn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Bulletin Modal -->
+  <div id="bulletin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="text-base font-bold">Edit / Paste Daily Safety Bulletin</h3>
+        <button onclick="closeEditBulletinModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Bulletin Title</label>
+          <input id="edit-b-title" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Severity Badge</label>
+          <select id="edit-b-severity" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
+            <option value="High Priority OSHE">High Priority OSHE</option>
+            <option value="Critical Safety Alert">Critical Safety Alert</option>
+            <option value="Routine Daily Check">Routine Daily Check</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Safety Rules (one per line)</label>
+          <textarea id="edit-b-rules" rows="5" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900" placeholder="Paste one safety rule per line..."></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">PPE &amp; Emergency Callout</label>
+          <textarea id="edit-b-callout" rows="2" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeEditBulletinModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold">Cancel</button>
+          <button onclick="saveBulletin()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-bold">Save Bulletin</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Import Staff Modal -->
+  <div id="staff-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 id="staff-modal-title" class="text-base font-bold">Add Staff Member</h3>
+        <button onclick="closeAddStaffModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div id="staff-single-form" class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Employee ID</label>
+              <input id="add-id" type="text" placeholder="e.g. GSE-109" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Shift</label>
+              <select id="add-shift" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white">
+                <option value="Morning">Morning</option>
+                <option value="Afternoon">Afternoon</option>
+                <option value="Night">Night</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Full Name</label>
+            <input id="add-name" type="text" placeholder="e.g. Hafiz Rahman" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Contact (Email or Phone)</label>
+            <input id="add-contact" type="text" placeholder="e.g. hafiz@safeshift-gse.my or +6012-3456789" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+          </div>
+          <p class="text-[11px] text-amber-700 bg-amber-50 p-2.5 rounded-lg border border-amber-200">
+            Missing Employee ID or Contact will safely quarantine the row with a Data Warning instead of crashing or guessing.
+          </p>
+        </div>
+
+        <div id="staff-csv-form" class="hidden space-y-3">
+          <label class="block text-xs font-bold text-slate-500">Paste CSV Rows (ID, Name, Shift, Contact)</label>
+          <textarea id="add-csv-text" rows="5" class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-slate-300" placeholder="GSE-110, Kavita Rao, Morning, kavita@safeshift-gse.my&#10;GSE-111, Amirul Hakim, Night, "></textarea>
+          <p class="text-[11px] text-slate-500">One technician per line. Incomplete rows are quarantined automatically.</p>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeAddStaffModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold">Cancel</button>
+          <button onclick="saveStaffFromModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-bold">Add to Roster</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'safeshift_gse_v1';
+
+    function getDefaultState() {
+      return {
+        scheduleTime: '06:30',
+        lastDispatched: 'Today, 06:30 AM MYT',
+        bulletin: {
+          title: 'Ramp & GSE Hydraulic Maintenance Safety – Lockout/Tagout (LOTO) & PPE Check',
+          severity: 'High Priority OSHE',
+          date: new Date().toLocaleDateString('en-MY', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }),
+          rules: [
+            'Chock all wheels front and back before inspecting or servicing any belt loader, pushback tug, or GPU.',
+            'Apply personal Lockout/Tagout (LOTO) padlock and warning tag before opening hydraulic or electrical panels.',
+            'Verify zero hydraulic pressure (bleed-off complete) before loosening hoses, fittings, or cylinders.',
+            'Inspect work bay for oil/fuel drips and keep spill kit pads within arm’s reach.',
+            'Do not bypass safety interlocks or work alone under raised scissor lifts or baggage loaders.'
+          ],
+          callout: 'High-visibility vest, steel-toe safety boots, hearing protection, and oil-resistant gloves are mandatory on the ramp. Report hydraulic spills immediately to Ramp Control & deploy the nearest spill kit.'
+        },
+        staff: [
+          { id: 'GSE-101', name: 'Ahmad Razak', shift: 'Morning', contact: 'ahmad.razak@gse-ops.my', status: 'acknowledged', ackAt: '06:38 AM MYT', issue: '' },
+          { id: 'GSE-102', name: 'Priya Nair', shift: 'Morning', contact: 'priya.nair@gse-ops.my', status: 'acknowledged', ackAt: '06:41 AM MYT', issue: '' },
+          { id: 'GSE-103', name: 'Lim Wei Jie', shift: 'Afternoon', contact: 'weijie.lim@gse-ops.my', status: 'acknowledged', ackAt: '06:45 AM MYT', issue: '' },
+          { id: 'GSE-104', name: 'Suresh Kumar', shift: 'Night', contact: '+6012-884-2190', status: 'acknowledged', ackAt: '06:52 AM MYT', issue: '' },
+          { id: 'GSE-105', name: 'Nurul Huda', shift: 'Morning', contact: 'nurul.huda@gse-ops.my', status: 'pending', ackAt: '—', issue: '' },
+          { id: 'GSE-106', name: 'Daniel Tan', shift: 'Afternoon', contact: '+6017-552-9034', status: 'pending', ackAt: '—', issue: '' },
+          { id: 'GSE-107', name: 'Farid Ismail', shift: 'Night', contact: '', status: 'invalid', ackAt: '—', issue: 'Skipped safely: Missing email/phone—will not guess' },
+          { id: '', name: 'Ramesh Subra', shift: 'Morning', contact: 'ramesh.s@gse-ops.my', status: 'invalid', ackAt: '—', issue: 'Skipped safely: Missing Employee ID—will not guess' }
+        ],
+        audit: [
+          { ts: '06:52 AM MYT', action: 'Sign-Off', detail: 'Suresh Kumar (GSE-104) acknowledged today’s safety bulletin.' },
+          { ts: '06:45 AM MYT', action: 'Sign-Off', detail: 'Lim Wei Jie (GSE-103) acknowledged today’s safety bulletin.' },
+          { ts: '06:41 AM MYT', action: 'Sign-Off', detail: 'Priya Nair (GSE-102) acknowledged today’s safety bulletin.' },
+          { ts: '06:38 AM MYT', action: 'Sign-Off', detail: 'Ahmad Razak (GSE-101) acknowledged today’s safety bulletin.' },
+          { ts: '06:30 AM MYT', action: 'Daily Dispatch', detail: 'Sent bulletin to 6 valid staff. Quarantined 2 incomplete rows safely.' }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let confirmCallback = null;
+    let staffModalMode = 'single';
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return getDefaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function nowTimeStr() {
+      return new Date().toLocaleTimeString('en-MY', { hour: '2-digit', minute: '2-digit', hour12: true }).toUpperCase() + ' MYT';
+    }
+
+    function addAudit(action, detail) {
+      state.audit.unshift({ ts: nowTimeStr(), action, detail });
+      saveState();
+      renderAudit();
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = type === 'success'
+        ? 'bg-emerald-900 border-emerald-500 text-emerald-50'
+        : type === 'warning'
+        ? 'bg-amber-900 border-amber-500 text-amber-50'
+        : 'bg-slate-900 border-slate-600 text-white';
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto border-l-4 rounded-xl px-4 py-3 shadow-xl text-xs font-semibold transition-all duration-300 ${colors}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3200);
+    }
+
+    // Tabs
+    function switchTab(name) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${name}`).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('tab-active');
+        b.classList.add('text-slate-600', 'hover:bg-slate-100');
+      });
+      const active = document.querySelector(`.tab-btn[data-tab="${name}"]`);
+      if (active) {
+        active.classList.add('tab-active');
+        active.classList.remove('text-slate-600', 'hover:bg-slate-100');
+      }
+      if (name === 'mobile') renderMobileSimulator();
+    }
+
+    // KPIs & Global Renders
+    function renderAll() {
+      const valid = state.staff.filter(s => s.status !== 'invalid');
+      const ack = valid.filter(s => s.status === 'acknowledged');
+      const pending = valid.filter(s => s.status === 'pending');
+      const invalid = state.staff.filter(s => s.status === 'invalid');
+      const pct = valid.length ? Math.round((ack.length / valid.length) * 100) : 0;
+
+      document.getElementById('kpi-total').textContent = valid.length;
+      document.getElementById('kpi-ack-count').textContent = ack.length;
+      document.getElementById('kpi-ack-pct').textContent = `${pct}%`;
+      document.getElementById('kpi-ack-bar').style.width = `${pct}%`;
+      document.getElementById('kpi-pending').textContent = pending.length;
+      document.getElementById('kpi-warnings').textContent = invalid.length;
+      document.getElementById('btn-pending-count').textContent = pending.length;
+      document.getElementById('kpi-pending-note').textContent = pending.length === 0 ? 'All staff compliant!' : 'Flagged for follow-up';
+
+      document.getElementById('schedule-time').value = state.scheduleTime;
+      document.getElementById('dispatch-schedule-label').textContent = formatTime24to12(state.scheduleTime) + ' MYT';
+      document.getElementById('last-dispatched-label').textContent = state.lastDispatched;
+
+      renderBulletin();
+      renderRoster();
+      renderSimDropdown();
+      renderMobileSimulator();
+      renderAudit();
+    }
+
+    function formatTime24to12(t) {
+      const [hStr, m] = (t || '06:30').split(':');
+      let h = parseInt(hStr, 10);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${String(h).padStart(2, '0')}:${m} ${ampm}`;
+    }
+
+    function renderBulletin() {
+      document.getElementById('bulletin-title').textContent = state.bulletin.title;
+      document.getElementById('bulletin-severity').textContent = state.bulletin.severity;
+      document.getElementById('bulletin-date').textContent = state.bulletin.date;
+      document.getElementById('bulletin-callout').textContent = state.bulletin.callout;
+
+      const ul = document.getElementById('bulletin-rules');
+      ul.innerHTML = state.bulletin.rules.map(r => `
+        <li class="flex items-start gap-2.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-slate-900 mt-2 flex-shrink-0"></span>
+          <span>${escapeHtml(r)}</span>
+        </li>
+      `).join('');
+    }
+
+    function renderRoster() {
+      const q = (document.getElementById('roster-search').value || '').toLowerCase();
+      const filter = document.getElementById('roster-filter').value;
+      const tbody = document.getElementById('roster-tbody');
+
+      const filtered = state.staff.filter(s => {
+        const matchesFilter = filter === 'all' || s.status === filter;
+        const matchesQ = !q ||
+          (s.name || '').toLowerCase().includes(q) ||
+          (s.id || '').toLowerCase().includes(q) ||
+          (s.contact || '').toLowerCase().includes(q);
+        return matchesFilter && matchesQ;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-sm text-slate-400">No matching staff found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((s) => {
+        const realIdx = state.staff.indexOf(s);
+        let badge = '';
+        if (s.status === 'acknowledged') {
+          badge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Acknowledged</span>`;
+        } else if (s.status === 'pending') {
+          badge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">! Pending</span>`;
+        } else {
+          badge = `<span title="${escapeHtml(s.issue)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 cursor-help">⚠ Invalid Data - Skipped</span>`;
+        }
+
+        const simBtn = s.status === 'pending'
+          ? `<button onclick="simulateQuickAck(${realIdx})" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Simulate Sign-Off</button>`
+          : '';
+
+        return `
+          <tr class="hover:bg-slate-50 transition ${s.status === 'invalid' ? 'bg-amber-50/40' : ''}">
+            <td class="px-4 py-3 font-mono text-xs font-semibold ${s.id ? 'text-slate-700' : 'text-amber-700 italic'}">${s.id ? escapeHtml(s.id) : '(Missing ID)'}</td>
+            <td class="px-4 py-3 font-semibold text-slate-900">${s.name ? escapeHtml(s.name) : '<span class="text-amber-700 italic">(Missing Name)</span>'}</td>
+            <td class="px-4 py-3 text-slate-600">${escapeHtml(s.shift || '—')}</td>
+            <td class="px-4 py-3 text-xs ${s.contact ? 'text-slate-600' : 'text-amber-700 font-medium italic'}">${s.contact ? escapeHtml(s.contact) : '(Missing Email/Phone)'}</td>
+            <td class="px-4 py-3">${badge}${s.issue ? `<div class="text-[10px] text-amber-700 mt-0.5">${escapeHtml(s.issue)}</div>` : ''}</td>
+            <td class="px-4 py-3 text-xs text-slate-500">${escapeHtml(s.ackAt)}</td>
+            <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
+              ${simBtn}
+              <button onclick="openConfirmDelete(${realIdx})" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-600 text-xs font-semibold transition">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function simulateQuickAck(idx) {
+      const s = state.staff[idx];
+      if (!s || s.status !== 'pending') return;
+      s.status = 'acknowledged';
+      s.ackAt = nowTimeStr();
+      addAudit('Sign-Off', `${s.name} (${s.id}) acknowledged via quick simulation.`);
+      saveState();
+      renderAll();
+      showToast(`${s.name} marked as Acknowledged!`);
+    }
+
+    // Mobile Simulator
+    function renderSimDropdown() {
+      const sel = document.getElementById('sim-staff-select');
+      const prev = sel.value;
+      const valid = state.staff.filter(s => s.status !== 'invalid');
+      sel.innerHTML = valid.map(s => {
+        const idx = state.staff.indexOf(s);
+        const tag = s.status === 'pending' ? 'Pending' : 'Signed';
+        return `<option value="${idx}">${escapeHtml(s.name)} (${escapeHtml(s.id)}) — ${tag}</option>`;
+      }).join('');
+      if (prev && [...sel.options].some(o => o.value === prev)) {
+        sel.value = prev;
+      } else {
+        const firstPending = valid.find(s => s.status === 'pending');
+        if (firstPending) sel.value = String(state.staff.indexOf(firstPending));
+      }
+    }
+
+    function renderMobileSimulator() {
+      const sel = document.getElementById('sim-staff-select');
+      if (!sel.value) return;
+      const s = state.staff[parseInt(sel.value, 10)];
+      if (!s) return;
+
+      document.getElementById('phone-staff-name').textContent = s.name;
+      document.getElementById('phone-staff-meta').textContent = `${s.id} • ${s.shift} Shift • ${s.contact}`;
+      document.getElementById('phone-bulletin-title').textContent = state.bulletin.title;
+      document.getElementById('phone-bulletin-rules').innerHTML = state.bulletin.rules.map(r => `<li>${escapeHtml(r)}</li>`).join('');
+      document.getElementById('phone-bulletin-callout').textContent = state.bulletin.callout;
+
+      const form = document.getElementById('phone-signoff-form');
+      const signed = document.getElementById('phone-signed-state');
+      if (s.status === 'acknowledged') {
+        form.classList.add('hidden');
+        signed.classList.remove('hidden');
+        document.getElementById('phone-signed-time').textContent = `Signed off at ${s.ackAt}`;
+        document.getElementById('sim-status-banner').textContent = `${s.name} has already completed today's mandatory OSHE check.`;
+      } else {
+        form.classList.remove('hidden');
+        signed.classList.add('hidden');
+        document.getElementById('sim-status-banner').textContent = `Ready to test: check the box, enter "${s.id}" or initials, and tap Acknowledge & Sign Off.`;
+      }
+    }
+
+    function submitMobileAcknowledgement() {
+      const idx = parseInt(document.getElementById('sim-staff-select').value, 10);
+      const s = state.staff[idx];
+      const agreed = document.getElementById('sim-agree-check').checked;
+      const confirmVal = document.getElementById('sim-emp-confirm').value.trim();
+
+      if (!agreed) {
+        showToast('Please tick the mandatory acknowledgement checkbox first.', 'warning');
+        return;
+      }
+      if (!confirmVal) {
+        showToast('Please enter your Employee ID or initials to sign off.', 'warning');
+        return;
+      }
+
+      s.status = 'acknowledged';
+      s.ackAt = nowTimeStr();
+      document.getElementById('sim-agree-check').checked = false;
+      document.getElementById('sim-emp-confirm').value = '';
+      addAudit('Mobile Sign-Off', `${s.name} (${s.id}) confirmed "${confirmVal}" and acknowledged today’s bulletin.`);
+      saveState();
+      renderAll();
+      showToast(`Verified! ${s.name} is now compliant.`);
+    }
+
+    // Audit Log & CSV Export
+    function renderAudit() {
+      const tbody = document.getElementById('audit-tbody');
+      tbody.innerHTML = state.audit.map(row => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-2.5 font-mono text-slate-500 whitespace-nowrap">${escapeHtml(row.ts)}</td>
+          <td class="px-4 py-2.5 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(row.action)}</td>
+          <td class="px-4 py-2.5 text-slate-600">${escapeHtml(row.detail)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function exportAuditCSV() {
+      const headers = ['Timestamp (MYT)', 'Action', 'Details'];
+      const rows = state.audit.map(r => [r.ts, r.action, r.detail].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `SafeShift_GSE_Audit_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Audit report CSV downloaded.');
+    }
+
+    // Confirmation Modal Helpers
+    function openConfirmModal(title, body, metaText, btnText, btnColorClass, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-body').textContent = body;
+      const meta = document.getElementById('confirm-meta');
+      if (metaText) {
+        meta.textContent = metaText;
+        meta.classList.remove('hidden');
+      } else {
+        meta.classList.add('hidden');
+      }
+      const btn = document.getElementById('confirm-action-btn');
+      btn.textContent = btnText;
+      btn.className = `px-4 py-2 rounded-xl text-white text-sm font-bold transition ${btnColorClass}`;
+      confirmCallback = onConfirm;
+      btn.onclick = () => {
+        if (confirmCallback) confirmCallback();
+        closeConfirmModal();
+      };
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    function openConfirmDispatch(mode) {
+      const valid = state.staff.filter(s => s.status !== 'invalid');
+      const pending = valid.filter(s => s.status === 'pending');
+      const skipped = state.staff.filter(s => s.status === 'invalid');
+      const targets = mode === 'all' ? valid : pending;
+
+      if (targets.length === 0) {
+        showToast('No pending staff left to nudge — everyone is compliant!', 'success');
+        return;
+      }
+
+      const title = mode === 'all' ? 'Confirm Daily Reminder Dispatch' : 'Confirm Follow-Up Nudge';
+      const body = mode === 'all'
+        ? `Send today's safety bulletin to ${targets.length} valid GSE maintenance staff? Scheduled time: ${formatTime24to12(state.scheduleTime)} MYT.`
+        : `Send a follow-up OSHE reminder nudge to ${targets.length} pending staff (${targets.map(t => t.name).join(', ')})?`;
+      const meta = skipped.length
+        ? `Safe Mode: ${skipped.length} incomplete/messy roster row(s) will be skipped automatically instead of guessing.`
+        : '';
+
+      openConfirmModal(title, body, meta, 'Confirm & Send', mode === 'all' ? 'bg-slate-900 hover:bg-slate-800' : 'bg-rose-600 hover:bg-rose-700', () => {
+        state.lastDispatched = `Today, ${nowTimeStr()}`;
+        addAudit(mode === 'all' ? 'Daily Dispatch' : 'Follow-Up Nudge', `Confirmed & sent to ${targets.length} staff. Skipped ${skipped.length} invalid row(s).`);
+        saveState();
+        renderAll();
+        showToast(`Dispatched to ${targets.length} technician(s)!`);
+      });
+    }
+
+    function openConfirmDelete(idx) {
+      const s = state.staff[idx];
+      openConfirmModal(
+        'Delete Staff Member',
+        `Are you sure you want to remove "${s.name || 'Unnamed Row'}" (${s.id || 'No ID'}) from the GSE roster?`,
+        'This action will be recorded in the OSHE Audit Log.',
+        'Delete Permanently',
+        'bg-rose-600 hover:bg-rose-700',
+        () => {
+          state.staff.splice(idx, 1);
+          addAudit('Roster Delete', `Removed ${s.name || 'Unnamed Row'} (${s.id || 'No ID'}) from roster.`);
+          saveState();
+          renderAll();
+          showToast('Staff row removed.');
+        }
+      );
+    }
+
+    function openConfirmReset() {
+      openConfirmModal(
+        'Reset Demo Data',
+        'Reset the bulletin, roster, and audit log back to the original preloaded SafeShift GSE test data?',
+        'Any edits or new sign-offs will be cleared.',
+        'Reset Now',
+        'bg-slate-900 hover:bg-slate-800',
+        () => {
+          state = getDefaultState();
+          saveState();
+          renderAll();
+          showToast('Demo data restored.');
+        }
+      );
+    }
+
+    // Edit Bulletin Modal
+    function openEditBulletinModal() {
+      document.getElementById('edit-b-title').value = state.bulletin.title;
+      document.getElementById('edit-b-severity').value = state.bulletin.severity;
+      document.getElementById('edit-b-rules').value = state.bulletin.rules.join('\n');
+      document.getElementById('edit-b-callout').value = state.bulletin.callout;
+      const m = document.getElementById('bulletin-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeEditBulletinModal() {
+      const m = document.getElementById('bulletin-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function saveBulletin() {
+      const title = document.getElementById('edit-b-title').value.trim();
+      const severity = document.getElementById('edit-b-severity').value;
+      const rules = document.getElementById('edit-b-rules').value.split('\n').map(r => r.trim()).filter(Boolean);
+      const callout = document.getElementById('edit-b-callout').value.trim();
+
+      if (!title || !rules.length) {
+        showToast('Please provide a title and at least one safety rule.', 'warning');
+        return;
+      }
+      state.bulletin = { ...state.bulletin, title, severity, rules, callout };
+      addAudit('Bulletin Edited', `Updated daily safety bulletin: "${title}".`);
+      saveState();
+      renderAll();
+      closeEditBulletinModal();
+      showToast('Daily safety bulletin updated.');
+    }
+
+    // Add / Import Staff Modal
+    function openAddStaffModal(mode) {
+      staffModalMode = mode;
+      document.getElementById('staff-modal-title').textContent = mode === 'csv' ? 'Import Roster via CSV' : 'Add Staff Member';
+      document.getElementById('staff-single-form').classList.toggle('hidden', mode === 'csv');
+      document.getElementById('staff-csv-form').classList.toggle('hidden', mode !== 'csv');
+      const m = document.getElementById('staff-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeAddStaffModal() {
+      const m = document.getElementById('staff-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function buildValidatedStaff(id, name, shift, contact) {
+      const issues = [];
+      if (!id) issues.push('Missing Employee ID');
+      if (!name) issues.push('Missing Name');
+      if (!contact) issues.push('Missing email/phone');
+      const isInvalid = issues.length > 0;
+      return {
+        id: id || '',
+        name: name || '',
+        shift: shift || 'Morning',
+        contact: contact || '',
+        status: isInvalid ? 'invalid' : 'pending',
+        ackAt: '—',
+        issue: isInvalid ? `Skipped safely: ${issues.join(', ')}—will not guess` : ''
+      };
+    }
+
+    function saveStaffFromModal() {
+      if (staffModalMode === 'single') {
+        const s = buildValidatedStaff(
+          document.getElementById('add-id').value.trim(),
+          document.getElementById('add-name').value.trim(),
+          document.getElementById('add-shift').value,
+          document.getElementById('add-contact').value.trim()
+        );
+        state.staff.push(s);
+        addAudit('Roster Add', `Added ${s.name || 'Unnamed'} (${s.id || 'No ID'}) — status: ${s.status}.`);
+        document.getElementById('add-id').value = '';
+        document.getElementById('add-name').value = '';
+        document.getElementById('add-contact').value = '';
+        showToast(s.status === 'invalid' ? 'Row added to quarantine (Data Warning).' : `${s.name} added as Pending.`, s.status === 'invalid' ? 'warning' : 'success');
+      } else {
+        const lines = document.getElementById('add-csv-text').value.split('\n').map(l => l.trim()).filter(Boolean);
+        if (!lines.length) {
+          showToast('Please paste at least one CSV row.', 'warning');
+          return;
+        }
+        let added = 0, warned = 0;
+        lines.forEach(line => {
+          const parts = line.split(',').map(p => p.trim());
+          const s = buildValidatedStaff(parts[0], parts[1], parts[2] || 'Morning', parts[3]);
+          state.staff.push(s);
+          added++;
+          if (s.status === 'invalid') warned++;
+        });
+        addAudit('CSV Import', `Imported ${added} row(s); ${warned} quarantined due to missing data.`);
+        document.getElementById('add-csv-text').value = '';
+        showToast(`Imported ${added} row(s) (${warned} flagged as Data Warning).`);
+      }
+      saveState();
+      renderAll();
+      closeAddStaffModal();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Schedule time change listener
+    document.getElementById('schedule-time').addEventListener('change', (e) => {
+      state.scheduleTime = e.target.value || '06:30';
+      addAudit('Schedule Updated', `Daily reminder time changed to ${formatTime24to12(state.scheduleTime)} MYT.`);
+      saveState();
+      renderAll();
+      showToast(`Daily dispatch set to ${formatTime24to12(state.scheduleTime)} MYT`);
+    });
+
+    // Init
+    window.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>
